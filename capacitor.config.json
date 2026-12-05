@@ -1,0 +1,14 @@
+{
+  "appId": "com.bachelorparadise.messbill",
+  "appName": "Mess Bill",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "StatusBar": {
+      "overlaysWebView": true
+    }
+  }
+}
