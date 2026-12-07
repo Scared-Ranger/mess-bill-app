@@ -39,7 +39,7 @@ label{display:block;font-size:10px;margin-bottom:4px}
 .card{background:#fff;border-radius:22px;box-shadow:0 8px 30px rgba(60,40,110,.12);padding:24px 26px;margin-top:22px}
 .card h2{font-size:21px;margin-bottom:14px}
 .card h2 em{font-style:normal}
-.res{display:grid;grid-template-columns:1fr 250px;gap:26px;align-items:start}
+.res{display:grid;grid-template-columns:1fr;gap:26px;align-items:start}
 .pill{display:inline-flex;gap:22px;background:#f2f3f8;border-radius:10px;padding:10px 18px;margin-bottom:22px;flex-wrap:wrap}
 .pill div{font-size:12px;color:var(--muted)}
 .pill b{font-size:20px;color:var(--navy);font-weight:500;margin-right:3px}
@@ -136,6 +136,7 @@ html.theming *{transition:background-color .45s ease,color .45s ease,border-colo
       <div><label for="current">Enter electricity bill (Tk)</label><input class="inp" type="number" id="current" min="0" inputmode="decimal" placeholder="e.g. 1800"></div>
       <div><label for="service">Service charge (Tk)</label><input class="inp" type="number" id="service" value="3800" min="0"></div>
       <div><label for="wifi">Wifi bill (Tk)</label><input class="inp" type="number" id="wifi" value="1050" min="0"></div>
+      <div><label for="bua">Bua bill (Tk)</label><input class="inp" type="number" id="bua" value="4000" min="0"></div>
     </div>
     <button class="go" id="calc">Calculate</button>
   </section>
@@ -143,15 +144,7 @@ html.theming *{transition:background-color .45s ease,color .45s ease,border-colo
   <div class="float"><span><b id="fTotal">0</b>Total collection</span><span><b id="fMem">6</b>Members</span></div>
 
   <section class="card" id="result">
-    <h2 id="rTitle">BILL FOR:</h2>
     <div class="res">
-      <div>
-        <div class="pill">
-          <div><b class="p" id="pS">0</b>Service + Wifi</div>
-          <div><b class="p" id="pC">0</b>Electricity bill</div>
-          <div><b id="pN">6</b>Members</div>
-        </div>
-      </div>
       <div class="rents"><h3>বাসা ভাড়া</h3><div id="rents"></div></div>
     </div>
   </section>
@@ -162,13 +155,13 @@ html.theming *{transition:background-color .45s ease,color .45s ease,border-colo
 <div id="slip"></div>
 
 <script>
-const members=[{name:"Niloy",rent:3100},{name:"Noman",rent:3100},{name:"Alamin",rent:3100},{name:"Mehedi",rent:3100},{name:"Zunayed",rent:4600},{name:"Noman 2",rent:1000}];
+const members=[{name:"Niloy",rent:3100},{name:"Noman",rent:3100},{name:"Alamin",rent:3100},{name:"Mehedi",rent:3100},{name:"Zunaed",rent:4600},{name:"Noman 2",rent:1000}];
 const $=id=>document.getElementById(id);
 const f=n=>(Math.round(n*100)/100).toFixed(2);
 const d=new Date();$('month').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
 $('rents').innerHTML=members.map((m,i)=>`<div class="rr"><span>${m.name}</span><input class="inp" type="number" min="0" data-i="${i}" value="${m.rent}" aria-label="${m.name} rent"></div>`).join('');
 $('rents').addEventListener('input',e=>{members[e.target.dataset.i].rent=+e.target.value||0;calc()});
-['current','service','wifi','month'].forEach(id=>$(id).addEventListener('input',calc));
+['current','service','wifi','bua','month'].forEach(id=>$(id).addEventListener('input',calc));
 $('calc').onclick=()=>{calc();$('result').scrollIntoView()};
 
 const AV=`<svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#e9e4f7"/><path d="M6 36c1-8 7-12 14-12s13 4 14 12a20 20 0 0 1-28 0z" fill="#7b2ff7"/><rect x="17" y="19" width="6" height="6" rx="2" fill="#e8b996"/><ellipse cx="20" cy="15" rx="6.2" ry="7" fill="#f2c9a5"/><path d="M13.6 14.5c-.6-6 3.6-8.6 7-8.2 4 .3 6 3.6 5.2 8.2-1.4-2.4-3-3.4-5.6-3.4s-4.6 1-6.6 3.4z" fill="#2a2233"/><circle cx="17.6" cy="15.6" r=".8" fill="#2a2233"/><circle cx="22.4" cy="15.6" r=".8" fill="#2a2233"/><path d="M17.8 19.2q2.2 1.4 4.4 0" stroke="#a5694a" stroke-width=".9" fill="none" stroke-linecap="round"/></svg>`;
@@ -196,15 +189,13 @@ const AVS=[
 ];
 let rows=[],label='';
 function calc(){
-  const n=members.length,sv=+$('service').value||0,wf=+$('wifi').value||0,cu=+$('current').value||0;
-  const S=(sv+wf)/n,C=cu/n;
-  rows=members.map(m=>({name:m.name,rent:m.rent,s:S,c:C,total:m.rent+S+C}));
+  const n=members.length,sv=+$('service').value||0,wf=+$('wifi').value||0,cu=+$('current').value||0,bu=+$('bua').value||0;
+  const S=(sv+wf)/n,C=cu/n,B=bu/n;
+  rows=members.map(m=>({name:m.name,rent:m.rent,s:S,c:C,b:B,total:m.rent+S+C+B}));
   const grand=rows.reduce((a,r)=>a+r.total,0);
   const [y,m]=($('month').value||'').split('-');
   label=y?new Date(y,m-1).toLocaleString('en-US',{month:'long',year:'numeric'}):'';
-  $('rTitle').innerHTML='BILL FOR <em style="color:var(--purple)">'+label.toUpperCase()+'</em>:';
-  $('pS').textContent=f(S);$('pC').textContent=f(C);$('pN').textContent=n;
-  $('fTotal').textContent=f(grand);$('fMem').textContent=n;
+    $('fTotal').textContent=f(grand);$('fMem').textContent=n;
   $('mem').innerHTML=rows.map((r,i)=>`<div class="m"><div class="ic">${AVS[i]}</div><div class="mi"><div class="nm">${r.name}</div><div class="dt">${label}</div></div><div class="am">৳ ${Math.round(r.total)}</div></div>`).join('');
 }
 
