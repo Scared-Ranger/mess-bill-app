@@ -2,6 +2,13 @@
 
 Capacitor mobile app wrapper (Android & iOS) for the **Bachelor Paradise Utility Bill Calculator** (`src/index.html`).
 
+## Download Android App
+
+- **Direct APK Download:** [Download MessBill.apk](https://github.com/Scared-Ranger/mess-bill-app/releases/latest/download/MessBill.apk)
+- **All Releases:** [GitHub Releases](https://github.com/Scared-Ranger/mess-bill-app/releases/latest)
+
+> On Android, open the downloaded `MessBill.apk` file and allow **"Install unknown apps"** if prompted.
+
 ## Project Structure
 
 - `src/index.html` — Main app source (exact original UI, dark/light theme, avatar list, bill calculations, plus native mobile share/save support and offline-bundled `html2canvas`).
